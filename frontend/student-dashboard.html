@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Home Tutor Finder</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header .logo {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    header nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+      font-size: 16px;
+    }
+
+    header nav a:hover {
+      text-decoration: underline;
+    }
+
+    .dashboard-container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .search-box input, .search-box button {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .search-box button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    .search-box button:hover {
+      background: #45a049;
+    }
+
+    .tutor-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .tutor-card {
+      background: #fafafa;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .tutor-card h3 {
+      margin: 0;
+      color: #333;
+    }
+
+    .tutor-card p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .logout-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .logout-btn:hover {
+      background: darkred;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">🏫 Home Tutor Finder - Student</div>
+    <nav>
+      <a href="student-dashboard.html">Dashboard</a>
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-container">
+    <h2>Welcome Student! Find Your Tutor</h2>
+
+    <!-- Search Section -->
+    <div class="search-box">
+      <input type="text" id="subject" placeholder="Enter subject (e.g., Math)">
+      <input type="text" id="city" placeholder="Enter city">
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <!-- Tutors List -->
+    <div class="tutor-list" id="tutorList">
+      <!-- Tutors will be displayed here -->
+    </div>
+
+    <!-- Logout -->
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    let tutors = []; // only tutors will come from backend
+
+    // Fetch tutors from backend (role = tutor only)
+    async function fetchTutors() {
+      try {
+        const res = await fetch("http://localhost:5000/users?role=tutor");
+        tutors = await res.json();
+        displayTutors(tutors);
+      } catch (err) {
+        console.error("Error fetching tutors:", err);
+      }
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      const subject = document.getElementById('subject').value.toLowerCase();
+      const city = document.getElementById('city').value.toLowerCase();
+      const filteredTutors = tutors.filter(t => 
+        (t.subject && t.subject.toLowerCase().includes(subject) || subject === "") &&
+        (t.city && t.city.toLowerCase().includes(city) || city === "")
+      );
+      displayTutors(filteredTutors);
+    });
+
+    function displayTutors(list) {
+      const container = document.getElementById('tutorList');
+      container.innerHTML = "";
+      if (list.length === 0) {
+        container.innerHTML = "<p>No tutors found.</p>";
+        return;
+      }
+      list.forEach(tutor => {
+        const card = document.createElement('div');
+        card.classList.add('tutor-card');
+        card.innerHTML = `<h3>${tutor.name}</h3>
+                          <p>Email: ${tutor.email}</p>
+                          <p>${tutor.subject ? "Subject: " + tutor.subject : ""}</p>
+                          <p>${tutor.city ? "City: " + tutor.city : ""}</p>`;
+        container.appendChild(card);
+      });
+    }
+
+    function logout() {
+      window.location.href = "login.html";
+    }
+
+    // Load tutors from server on page load
+    fetchTutors();
+  </script>
+
+</body>
+</html>

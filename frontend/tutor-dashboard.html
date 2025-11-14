@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutor Dashboard - Home Tutor Finder</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    header {
+      background: #2196F3;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header .logo {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    header nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+      font-size: 16px;
+    }
+
+    header nav a:hover {
+      text-decoration: underline;
+    }
+
+    .dashboard-container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .profile-section {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .profile-section input, .profile-section button {
+      padding: 10px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .profile-section button {
+      background: #2196F3;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+
+    .profile-section button:hover {
+      background: #1976D2;
+    }
+
+    .requests-section h3 {
+      margin-top: 20px;
+      color: #333;
+    }
+
+    .request-card {
+      background: #fafafa;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .logout-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .logout-btn:hover {
+      background: darkred;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">🏫 Home Tutor Finder - Tutor</div>
+    <nav>
+      <a href="tutor-dashboard.html">Dashboard</a>
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-container">
+    <h2>Welcome Tutor! Manage Your Profile & Students</h2>
+
+    <!-- Profile Section -->
+    <div class="profile-section">
+      <h3>Update Profile</h3>
+      <input type="text" id="tutorName" placeholder="Your Name">
+      <input type="text" id="tutorSubject" placeholder="Subject (e.g., Math)">
+      <input type="text" id="tutorCity" placeholder="City">
+      <button onclick="updateProfile()">Save Profile</button>
+    </div>
+
+    <!-- Requests Section -->
+    <div class="requests-section">
+      <h3>Student Requests</h3>
+      <div id="requestList"></div>
+    </div>
+
+    <!-- Logout -->
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    // 🔹 Fetch student requests from backend
+    async function fetchStudentRequests() {
+      try {
+        const res = await fetch("http://localhost:5000/students"); // adjust API endpoint if needed
+        if (!res.ok) throw new Error("Failed to fetch students");
+        const students = await res.json();
+
+        const container = document.getElementById('requestList');
+        container.innerHTML = "";
+        if (!students || students.length === 0) {
+          container.innerHTML = "<p>No student requests available.</p>";
+          return;
+        }
+
+        students.forEach(req => {
+          const card = document.createElement('div');
+          card.classList.add('request-card');
+          card.innerHTML = `<strong>${req.name}</strong> needs help with <em>${req.subject}</em> in ${req.city}`;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Error:", err);
+        document.getElementById('requestList').innerHTML = "<p>Could not load student requests.</p>";
+      }
+    }
+
+    function updateProfile() {
+      const name = document.getElementById('tutorName').value;
+      const subject = document.getElementById('tutorSubject').value;
+      const city = document.getElementById('tutorCity').value;
+      alert(`Profile Updated!\nName: ${name}\nSubject: ${subject}\nCity: ${city}`);
+    }
+
+    function logout() {
+      window.location.href = "login.html";
+    }
+
+    // 🔹 Load data on page load
+    fetchStudentRequests();
+  </script>
+
+</body>
+</html>
